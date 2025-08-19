@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>混凝土基础养护环境智能监测及调控系统 - 登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .login-form {
+            border-radius: 12px;
+            background: #ffffff;
+            width: 420px;
+            padding: 40px 30px 30px 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .title {
+            margin: 0px auto 40px auto;
+            text-align: center;
+            color: #333;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .form-item {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            width: 18px;
+            height: 18px;
+            color: #999;
+            z-index: 2;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 15px 0 45px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #999;
+        }
+
+        .captcha-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .captcha-input {
+            flex: 1;
+        }
+
+        .captcha-image {
+            width: 120px;
+            height: 48px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .captcha-image:hover {
+            border-color: #667eea;
+        }
+
+        .captcha-image img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 6px;
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .checkbox {
+            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .link-type {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .link-type:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .api-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .api-info h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .api-info p {
+            color: #666;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login">
+        <form class="login-form" id="loginForm">
+            <h3 class="title">混凝土基础养护环境智能监测及调控系统</h3>
+
+            <div class="form-item">
+                <div class="input-wrapper">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                    <input type="text" id="username" class="form-input" placeholder="请输入用户名" required
+                        autocomplete="username">
+                </div>
+            </div>
+
+            <div class="form-item">
+                <div class="input-wrapper">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M18,8h-1V6c0-2.76-2.24-5-5-5S7,3.24,7,6v2H6c-1.1,0-2,0.9-2,2v10c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V10C20,8.9,19.1,8,18,8z M12,17c-1.1,0-2-0.9-2-2s0.9-2,2-2s2,0.9,2,2S13.1,17,12,17z M15.1,8H8.9V6c0-1.71,1.39-3.1,3.1-3.1s3.1,1.39,3.1,3.1V8z" />
+                    </svg>
+                    <input type="password" id="password" class="form-input" placeholder="请输入密码" required
+                        autocomplete="current-password">
+                </div>
+            </div>
+
+            <div class="form-item" id="captchaItem" style="display: none;">
+                <div class="captcha-row">
+                    <div class="input-wrapper captcha-input">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22H9M10,16V19.08L13.08,16H20V4H4V16H10Z" />
+                        </svg>
+                        <input type="text" id="captcha" class="form-input" placeholder="请输入验证码">
+                    </div>
+                    <div class="captcha-image" id="captchaImage" onclick="refreshCaptcha()">
+                        <span style="color: #999; font-size: 12px;">点击刷新</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="remember-row">
+                <input type="checkbox" id="rememberMe" class="checkbox">
+                <label for="rememberMe" style="color: #666; font-size: 14px;">记住用户名</label>
+            </div>
+
+            <button type="submit" class="login-button" id="loginBtn">
+                <span id="loginText">登 录</span>
+                <span id="loginLoading" class="loading" style="display: none;"></span>
+            </button>
+
+            <div style="text-align: center;">
+                <a href="#" class="link-type" onclick="showApiInfo()">查看API连接信息</a>
+            </div>
+
+            <div id="messageArea"></div>
+
+            <div class="api-info" id="apiInfo" style="display: none;">
+                <h4>🌐 后端API连接信息</h4>
+                <p><strong>服务器地址:</strong> http://150.158.94.93:9095</p>
+                <p><strong>登录接口:</strong> POST /login</p>
+                <p><strong>验证码接口:</strong> GET /captchaImage</p>
+                <p><strong>用户信息接口:</strong> GET /getInfo</p>
+                <p><strong>注意:</strong> 请确保后端服务正在运行，使用系统中的真实账户登录</p>
+            </div>
+        </form>
+    </div>
+
+    <div class="footer">
+        <span>Copyright © 2024 混凝土基础养护环境智能监测及调控系统 All Rights Reserved.</span>
+    </div>
+
+    <script>
+        // API配置
+        const API_BASE_URL = 'http://150.158.94.93:9095';
+        let captchaUuid = null;
+        let captchaEnabled = true;
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function () {
+            loadSavedCredentials();
+            loadCaptcha();
+
+            // 绑定表单提交事件
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+        });
+
+        // 加载保存的凭据
+        function loadSavedCredentials() {
+            const savedUsername = localStorage.getItem('savedUsername');
+            const rememberMe = localStorage.getItem('rememberMe') === 'true';
+
+            if (savedUsername && rememberMe) {
+                document.getElementById('username').value = savedUsername;
+                document.getElementById('rememberMe').checked = true;
+            }
+        }
+
+        // 加载验证码
+        async function loadCaptcha() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/captchaImage`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.code === 200) {
+                        captchaEnabled = data.captchaEnabled !== false;
+                        if (captchaEnabled) {
+                            captchaUuid = data.uuid;
+                            const captchaImage = document.getElementById('captchaImage');
+                            captchaImage.innerHTML = `<img src="data:image/gif;base64,${data.img}" alt="验证码">`;
+                            document.getElementById('captchaItem').style.display = 'block';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('加载验证码失败:', error);
+                showMessage('验证码加载失败，将使用无验证码模式', 'error');
+                captchaEnabled = false;
+            }
+        }
+
+        // 刷新验证码
+        function refreshCaptcha() {
+            document.getElementById('captcha').value = '';
+            loadCaptcha();
+        }
+
+        // 处理登录
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const captcha = document.getElementById('captcha').value.trim();
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            // 基本验证
+            if (!username) {
+                showMessage('请输入用户名', 'error');
+                return;
+            }
+            if (!password) {
+                showMessage('请输入密码', 'error');
+                return;
+            }
+            if (captchaEnabled && !captcha) {
+                showMessage('请输入验证码', 'error');
+                return;
+            }
+
+            // 显示加载状态
+            setLoading(true);
+            clearMessage();
+
+            try {
+                // 发送登录请求
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'isToken': 'false',
+                        'repeatSubmit': 'false'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password,
+                        code: captchaEnabled ? captcha : '',
+                        uuid: captchaEnabled ? captchaUuid : ''
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.code === 200) {
+                    // 登录成功
+                    const token = data.token;
+
+                    // 获取用户信息
+                    const userInfo = await getUserInfo(token);
+
+                    if (userInfo) {
+                        // 保存登录信息
+                        localStorage.setItem('token', token);
+                        localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                        localStorage.setItem('loginTime', new Date().toISOString());
+
+                        // 保存用户名（如果选择了记住我）
+                        if (rememberMe) {
+                            localStorage.setItem('savedUsername', username);
+                            localStorage.setItem('rememberMe', 'true');
+                        } else {
+                            localStorage.removeItem('savedUsername');
+                            localStorage.removeItem('rememberMe');
+                        }
+
+                        showMessage('登录成功！正在跳转...', 'success');
+
+                        // 延迟跳转到主页面
+                        setTimeout(() => {
+                            window.location.href = 'index.html'; // 或者其他主页面
+                        }, 1500);
+                    } else {
+                        showMessage('获取用户信息失败', 'error');
+                    }
+                } else {
+                    // 登录失败
+                    showMessage(data.msg || '登录失败', 'error');
+                    if (captchaEnabled) {
+                        refreshCaptcha();
+                    }
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                showMessage('网络连接失败，请检查后端服务是否正常运行', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // 获取用户信息
+        async function getUserInfo(token) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/getInfo`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.code === 200) {
+                        return data;
+                    }
+                }
+                return null;
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+                return null;
+            }
+        }
+
+        // 设置加载状态
+        function setLoading(loading) {
+            const loginBtn = document.getElementById('loginBtn');
+            const loginText = document.getElementById('loginText');
+            const loginLoading = document.getElementById('loginLoading');
+
+            loginBtn.disabled = loading;
+            loginText.style.display = loading ? 'none' : 'inline';
+            loginLoading.style.display = loading ? 'inline-block' : 'none';
+        }
+
+        // 显示消息
+        function showMessage(message, type = 'error') {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="${type}-message">${message}</div>`;
+        }
+
+        // 清除消息
+        function clearMessage() {
+            document.getElementById('messageArea').innerHTML = '';
+        }
+
+        // 显示API信息
+        function showApiInfo() {
+            const apiInfo = document.getElementById('apiInfo');
+            apiInfo.style.display = apiInfo.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 键盘事件处理
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                const activeElement = document.activeElement;
+                if (activeElement.id === 'username') {
+                    document.getElementById('password').focus();
+                } else if (activeElement.id === 'password' && captchaEnabled) {
+                    document.getElementById('captcha').focus();
+                } else if (activeElement.id === 'captcha' || (activeElement.id === 'password' && !captchaEnabled)) {
+                    document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

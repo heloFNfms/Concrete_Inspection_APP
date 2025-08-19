@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.device.mapper.PileIndoorMapper">
+    
+    <resultMap type="com.ruoyi.device.domain.PileIndoor" id="PileIndoorResult">
+        <id property="indoorId" column="indoor_id"/>
+        <result property="pileId" column="pile_id"/>
+        <result property="indoorTemp" column="indoor_temp"/>
+        <result property="indoorHumidity" column="indoor_humidity"/>
+        <result property="coLevel" column="co_level"/>
+        <result property="recordTime" column="record_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectPileIndoorVo">
+        select i.indoor_id, i.pile_id, i.indoor_temp, i.indoor_humidity, i.co_level, i.record_time, i.create_by, i.create_time, i.remark
+        from pile_indoor i
+    </sql>
+
+    <select id="selectPileIndoorList" parameterType="com.ruoyi.device.domain.PileIndoor" resultMap="PileIndoorResult">
+        <include refid="selectPileIndoorVo"/>
+        <where>  
+            <if test="pileId != null "> and i.pile_id = #{pileId}</if>
+            <if test="indoorTemp != null "> and i.indoor_temp = #{indoorTemp}</if>
+            <if test="indoorHumidity != null "> and i.indoor_humidity = #{indoorHumidity}</if>
+            <if test="coLevel != null "> and i.co_level = #{coLevel}</if>
+            <if test="recordTime != null "> and i.record_time = #{recordTime}</if>
+        </where>
+        order by i.record_time desc
+    </select>
+    
+    <select id="selectPileIndoorByIndoorId" parameterType="Long" resultMap="PileIndoorResult">
+        <include refid="selectPileIndoorVo"/>
+        where i.indoor_id = #{indoorId}
+    </select>
+    
+    <select id="selectLatestPileIndoorByPileId" parameterType="Long" resultMap="PileIndoorResult">
+        <include refid="selectPileIndoorVo"/>
+        where i.pile_id = #{pileId}
+        order by i.record_time desc
+        limit 1
+    </select>
+        
+    <insert id="insertPileIndoor" parameterType="com.ruoyi.device.domain.PileIndoor" useGeneratedKeys="true" keyProperty="indoorId">
+        insert into pile_indoor
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pileId != null">pile_id,</if>
+            <if test="indoorTemp != null">indoor_temp,</if>
+            <if test="indoorHumidity != null">indoor_humidity,</if>
+            <if test="coLevel != null">co_level,</if>
+            <if test="recordTime != null">record_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pileId != null">#{pileId},</if>
+            <if test="indoorTemp != null">#{indoorTemp},</if>
+            <if test="indoorHumidity != null">#{indoorHumidity},</if>
+            <if test="coLevel != null">#{coLevel},</if>
+            <if test="recordTime != null">#{recordTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePileIndoor" parameterType="com.ruoyi.device.domain.PileIndoor">
+        update pile_indoor
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pileId != null">pile_id = #{pileId},</if>
+            <if test="indoorTemp != null">indoor_temp = #{indoorTemp},</if>
+            <if test="indoorHumidity != null">indoor_humidity = #{indoorHumidity},</if>
+            <if test="coLevel != null">co_level = #{coLevel},</if>
+            <if test="recordTime != null">record_time = #{recordTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where indoor_id = #{indoorId}
+    </update>
+
+    <delete id="deletePileIndoorByIndoorId" parameterType="Long">
+        delete from pile_indoor where indoor_id = #{indoorId}
+    </delete>
+
+    <delete id="deletePileIndoorByIndoorIds" parameterType="String">
+        delete from pile_indoor where indoor_id in 
+        <foreach item="indoorId" collection="array" open="(" separator="," close=")">
+            #{indoorId}
+        </foreach>
+    </delete>
+    
+    <delete id="deletePileIndoorByPileId" parameterType="Long">
+        delete from pile_indoor where pile_id = #{pileId}
+    </delete>
+    
+    <delete id="deletePileIndoorByPileIds" parameterType="String">
+        delete from pile_indoor where pile_id in 
+        <foreach item="pileId" collection="array" open="(" separator="," close=")">
+            #{pileId}
+        </foreach>
+    </delete>
+
+    <update id="updateByYearMonth" parameterType="map">
+        UPDATE pile_indoor_${yearMonth}
+        SET
+            pile_id = #{data.pileId},
+            indoor_temp = #{data.indoorTemp},
+            indoor_humidity = #{data.indoorHumidity},
+            co_level = #{data.coLevel},
+            record_time = #{data.recordTime},
+            create_by = #{data.createBy},
+            create_time = #{data.createTime},
+            remark = #{data.remark}
+        WHERE indoor_id = #{data.indoorId}
+    </update>
+
+    <delete id="deleteByYearMonthAndId" parameterType="map">
+        DELETE FROM pile_indoor_${yearMonth}
+        WHERE indoor_id = #{indoorId}
+    </delete>
+
+    <delete id="deleteByYearMonthAndIds" parameterType="map">
+        DELETE FROM pile_indoor_${yearMonth}
+        WHERE indoor_id IN
+        <foreach collection="indoorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="selectExistingSubTables" resultType="string">
+        SELECT
+            REPLACE(table_name, 'pile_indoor_', '') AS yearMonth
+        FROM
+            information_schema.tables
+        WHERE
+            table_schema = (SELECT DATABASE())
+          AND table_name LIKE 'pile_indoor_%'
+        ORDER BY
+            table_name DESC
+    </select>
+
+</mapper>

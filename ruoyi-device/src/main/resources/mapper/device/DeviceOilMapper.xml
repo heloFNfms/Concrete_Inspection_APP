@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.device.mapper.DeviceOilMapper">
+    
+    <resultMap type="com.ruoyi.device.domain.DeviceOil" id="DeviceOilResult">
+        <id property="oilId" column="oil_id"/>
+        <result property="deviceId" column="device_id"/>
+        <result property="oilLevel" column="oil_level"/>
+        <result property="recordTime" column="record_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="remark" column="remark"/>
+        <result property="deviceName" column="device_name"/>
+    </resultMap>
+
+    <sql id="selectDeviceOilVo">
+        select o.oil_id, o.device_id, o.oil_level, o.record_time, o.create_by, o.create_time, o.remark, d.device_name
+        from device_oil o
+        left join device d on o.device_id = d.device_id
+    </sql>
+
+    <select id="selectDeviceOilList" parameterType="com.ruoyi.device.domain.DeviceOil" resultMap="DeviceOilResult">
+        <include refid="selectDeviceOilVo"/>
+        <where>  
+            <if test="deviceId != null "> and o.device_id = #{deviceId}</if>
+            <if test="oilLevel != null "> and o.oil_level = #{oilLevel}</if>
+            <if test="recordTime != null "> and o.record_time = #{recordTime}</if>
+            <if test="deviceName != null and deviceName != ''"> and d.device_name like concat('%', #{deviceName}, '%')</if>
+        </where>
+        order by o.record_time desc
+    </select>
+    
+    <select id="selectDeviceOilByOilId" parameterType="Long" resultMap="DeviceOilResult">
+        <include refid="selectDeviceOilVo"/>
+        where o.oil_id = #{oilId}
+    </select>
+    
+    <select id="selectLatestDeviceOilByDeviceId" parameterType="Long" resultMap="DeviceOilResult">
+        <include refid="selectDeviceOilVo"/>
+        where o.device_id = #{deviceId}
+        order by o.record_time desc
+        limit 1
+    </select>
+        
+    <insert id="insertDeviceOil" parameterType="com.ruoyi.device.domain.DeviceOil" useGeneratedKeys="true" keyProperty="oilId">
+        insert into device_oil
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">device_id,</if>
+            <if test="oilLevel != null">oil_level,</if>
+            <if test="recordTime != null">record_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="oilLevel != null">#{oilLevel},</if>
+            <if test="recordTime != null">#{recordTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDeviceOil" parameterType="com.ruoyi.device.domain.DeviceOil">
+        update device_oil
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="oilLevel != null">oil_level = #{oilLevel},</if>
+            <if test="recordTime != null">record_time = #{recordTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where oil_id = #{oilId}
+    </update>
+
+    <delete id="deleteDeviceOilByOilId" parameterType="Long">
+        delete from device_oil where oil_id = #{oilId}
+    </delete>
+
+    <delete id="deleteDeviceOilByOilIds" parameterType="String">
+        delete from device_oil where oil_id in 
+        <foreach item="oilId" collection="array" open="(" separator="," close=")">
+            #{oilId}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteDeviceOilByDeviceId" parameterType="Long">
+        delete from device_oil where device_id = #{deviceId}
+    </delete>
+    
+    <delete id="deleteDeviceOilByDeviceIds" parameterType="String">
+        delete from device_oil where device_id in 
+        <foreach item="deviceId" collection="array" open="(" separator="," close=")">
+            #{deviceId}
+        </foreach>
+    </delete>
+
+
+    <!-- 更新指定月份分表中的记录 -->
+    <update id="updateByYearMonth" parameterType="map">
+        UPDATE device_oil_${yearMonth}
+        SET
+            device_id = #{data.deviceId},
+            oil_level = #{data.oilLevel},
+            record_time = #{data.recordTime},
+            create_by = #{data.createBy},
+            create_time = #{data.createTime},
+            remark = #{data.remark}
+        WHERE oil_id = #{data.oilId}
+    </update>
+
+    <!-- 删除指定月份分表中的单条记录 -->
+    <delete id="deleteByYearMonthAndId" parameterType="map">
+        DELETE FROM device_oil_${yearMonth}
+        WHERE oil_id = #{oilId}
+    </delete>
+
+    <!-- 删除指定月份分表中的多条记录 -->
+    <delete id="deleteByYearMonthAndIds" parameterType="map">
+        DELETE FROM device_oil_${yearMonth}
+        WHERE oil_id IN
+        <foreach collection="oilIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 查询已存在的 device_oil_ 分表 -->
+    <select id="selectExistingSubTables" resultType="string">
+        SELECT
+            REPLACE(table_name, 'device_oil_', '') AS yearMonth
+        FROM
+            information_schema.tables
+        WHERE
+            table_schema = (SELECT DATABASE())
+          AND table_name LIKE 'device_oil_%'
+        ORDER BY
+            table_name DESC
+    </select>
+
+    <select id="selectLatestByDeviceIdAndYearMonth" parameterType="map" resultMap="DeviceOilResult">
+        SELECT
+            o.oil_id,
+            o.device_id,
+            o.oil_level,
+            o.record_time,
+            o.create_by,
+            o.create_time,
+            o.remark,
+            d.device_name
+        FROM
+            device_oil_${yearMonth} AS o
+                LEFT JOIN
+            device d ON o.device_id = d.device_id
+        WHERE
+            o.device_id = #{deviceId}
+        ORDER BY
+            o.create_time DESC
+            LIMIT 1
+    </select>
+
+</mapper> 

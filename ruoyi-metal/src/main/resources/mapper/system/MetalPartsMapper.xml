@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.metal.mapper.MetalPartsMapper">
+    
+    <resultMap type="MetalParts" id="MetalPartsResult">
+        <result property="partId"    column="part_id"    />
+        <result property="partName"    column="part_name"    />
+        <result property="installationTime"    column="installation_time"    />
+        <result property="imagePath"    column="image_path"    />
+        <result property="replacementRecord"    column="replacement_record"    />
+        <result property="faultType"    column="fault_type"    />
+        <result property="faultTime"    column="fault_time"    />
+    </resultMap>
+
+    <sql id="selectMetalPartsVo">
+        select part_id, part_name, installation_time, image_path, replacement_record, fault_type, fault_time from metal_parts
+    </sql>
+
+    <select id="selectMetalPartsList" parameterType="MetalParts" resultMap="MetalPartsResult">
+        <include refid="selectMetalPartsVo"/>
+        <where>  
+            <if test="partName != null  and partName != ''"> and part_name like concat('%', #{partName}, '%')</if>
+            <if test="installationTime != null "> and installation_time = #{installationTime}</if>
+            <if test="imagePath != null  and imagePath != ''"> and image_path = #{imagePath}</if>
+            <if test="replacementRecord != null  and replacementRecord != ''"> and replacement_record = #{replacementRecord}</if>
+            <if test="faultType != null  and faultType != ''"> and fault_type = #{faultType}</if>
+            <if test="faultTime != null "> and fault_time = #{faultTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectMetalPartsByPartId" parameterType="Long" resultMap="MetalPartsResult">
+        <include refid="selectMetalPartsVo"/>
+        where part_id = #{partId}
+    </select>
+
+    <insert id="insertMetalParts" parameterType="MetalParts" useGeneratedKeys="true" keyProperty="partId">
+        insert into metal_parts
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="partName != null and partName != ''">part_name,</if>
+            <if test="installationTime != null">installation_time,</if>
+            <if test="imagePath != null">image_path,</if>
+            <if test="replacementRecord != null">replacement_record,</if>
+            <if test="faultType != null">fault_type,</if>
+            <if test="faultTime != null">fault_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="partName != null and partName != ''">#{partName},</if>
+            <if test="installationTime != null">#{installationTime},</if>
+            <if test="imagePath != null">#{imagePath},</if>
+            <if test="replacementRecord != null">#{replacementRecord},</if>
+            <if test="faultType != null">#{faultType},</if>
+            <if test="faultTime != null">#{faultTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMetalParts" parameterType="MetalParts">
+        update metal_parts
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="partName != null and partName != ''">part_name = #{partName},</if>
+            <if test="installationTime != null">installation_time = #{installationTime},</if>
+            <if test="imagePath != null">image_path = #{imagePath},</if>
+            <if test="replacementRecord != null">replacement_record = #{replacementRecord},</if>
+            <if test="faultType != null">fault_type = #{faultType},</if>
+            <if test="faultTime != null">fault_time = #{faultTime},</if>
+        </trim>
+        where part_id = #{partId}
+    </update>
+
+    <delete id="deleteMetalPartsByPartId" parameterType="Long">
+        delete from metal_parts where part_id = #{partId}
+    </delete>
+
+    <delete id="deleteMetalPartsByPartIds" parameterType="String">
+        delete from metal_parts where part_id in 
+        <foreach item="partId" collection="array" open="(" separator="," close=")">
+            #{partId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,11 @@
+# 项目相关配置
+ruoyi:
+  # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
+  profile: D:/ruoyi/uploadPath
+  
+# 文件上传
+file:
+  # 大小限制
+  maxSize: 10
+  # 允许的文件类型
+  allowed-types: .jpg,.jpeg,.png,.gif 

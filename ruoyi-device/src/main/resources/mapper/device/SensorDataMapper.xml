@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.device.mapper.SensorDataMapper">
+    
+    <resultMap type="com.ruoyi.device.domain.SensorData" id="SensorDataResult">
+        <id property="dataId" column="data_id"/>
+        <result property="pointId" column="point_id"/>
+        <result property="temperature" column="temperature"/>
+        <result property="humidity" column="humidity"/>
+        <result property="batteryLevel" column="battery_level"/>
+        <result property="collectTime" column="collect_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectSensorDataVo">
+        select sd.data_id, sd.point_id, sd.temperature, sd.humidity, sd.battery_level, sd.collect_time, sd.create_by, sd.create_time, sd.update_by, sd.update_time, sd.remark
+        from sensor_data sd
+    </sql>
+
+    <select id="selectSensorDataList" parameterType="com.ruoyi.device.domain.SensorData" resultMap="SensorDataResult">
+        <include refid="selectSensorDataVo"/>
+        <where>  
+            <if test="pointId != null "> and sd.point_id = #{pointId}</if>
+            <if test="temperature != null "> and sd.temperature = #{temperature}</if>
+            <if test="humidity != null "> and sd.humidity = #{humidity}</if>
+            <if test="batteryLevel != null "> and sd.battery_level = #{batteryLevel}</if>
+            <if test="collectTime != null "> and sd.collect_time = #{collectTime}</if>
+            <if test="params.beginCollectTime != null and params.beginCollectTime != ''">
+                and sd.collect_time &gt;= #{params.beginCollectTime}
+            </if>
+            <if test="params.endCollectTime != null and params.endCollectTime != ''">
+                and sd.collect_time &lt;= #{params.endCollectTime}
+            </if>
+        </where>
+        order by sd.collect_time desc
+    </select>
+    
+    <select id="selectSensorDataListByPileIdAndOrderNum" resultMap="SensorDataResult">
+        select sd.data_id, sd.point_id, sd.temperature, sd.humidity, sd.battery_level, sd.create_by, sd.create_time, sd.update_by, sd.update_time, sd.remark
+        from sensor_data sd
+        inner join pile_point pp on sd.point_id = pp.point_id
+        where pp.pile_id = #{pileId} and pp.order_num = #{orderNum}
+        order by sd.create_time desc
+    </select>
+    
+    <select id="selectSensorDataByDataId" parameterType="Long" resultMap="SensorDataResult">
+        <include refid="selectSensorDataVo"/>
+        where sd.data_id = #{dataId}
+    </select>
+        
+    <insert id="insertSensorData" parameterType="com.ruoyi.device.domain.SensorData" useGeneratedKeys="true" keyProperty="dataId">
+        insert into sensor_data
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pointId != null">point_id,</if>
+            <if test="temperature != null">temperature,</if>
+            <if test="humidity != null">humidity,</if>
+            <if test="batteryLevel != null">battery_level,</if>
+            <if test="collectTime != null">collect_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pointId != null">#{pointId},</if>
+            <if test="temperature != null">#{temperature},</if>
+            <if test="humidity != null">#{humidity},</if>
+            <if test="batteryLevel != null">#{batteryLevel},</if>
+            <if test="collectTime != null">#{collectTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSensorData" parameterType="com.ruoyi.device.domain.SensorData">
+        update sensor_data
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pointId != null">point_id = #{pointId},</if>
+            <if test="temperature != null">temperature = #{temperature},</if>
+            <if test="humidity != null">humidity = #{humidity},</if>
+            <if test="batteryLevel != null">battery_level = #{batteryLevel},</if>
+            <if test="collectTime != null">collect_time = #{collectTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where data_id = #{dataId}
+    </update>
+
+    <delete id="deleteSensorDataByDataId" parameterType="Long">
+        delete from sensor_data where data_id = #{dataId}
+    </delete>
+
+    <delete id="deleteSensorDataByDataIds" parameterType="String">
+        delete from sensor_data where data_id in 
+        <foreach item="dataId" collection="array" open="(" separator="," close=")">
+            #{dataId}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteSensorDataByPointId" parameterType="Long">
+        delete from sensor_data where point_id = #{pointId}
+    </delete>
+    
+    <delete id="deleteSensorDataByPointIds" parameterType="String">
+        delete from sensor_data where point_id in 
+        <foreach item="pointId" collection="array" open="(" separator="," close=")">
+            #{pointId}
+        </foreach>
+    </delete>
+
+    <select id="selectLatestSensorDataByPointId" parameterType="Long" resultMap="SensorDataResult">
+        <include refid="selectSensorDataVo"/>
+        where sd.point_id = #{pointId}
+        order by sd.collect_time desc
+        limit 1
+    </select>
+</mapper> 
